@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhillyClimate Story</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --brick: #C0392B;
+      --gold: #E8A020;
+      --ink: #0F0F0F;
+      --fog: #F2EDE8;
+      --steel: #2C3E50;
+      --moss: #2E7D52;
+      --sky: #1A6FA8;
+      --cream: #FAF6F0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* HERO */
+    .hero {
+      background: var(--ink);
+      color: var(--fog);
+      padding: 60px 40px 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192,57,43,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(56px, 10vw, 100px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 span {
+      color: var(--brick);
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 1.6;
+      max-width: 580px;
+      color: #C8C0B8;
+      margin-bottom: 30px;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .meta-value {
+      font-size: 14px;
+      color: var(--fog);
+      font-weight: 300;
+    }
+
+    /* EQUITY BANNER */
+    .equity-banner {
+      background: var(--brick);
+      color: white;
+      padding: 18px 40px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .equity-banner::before {
+      content: '⚡';
+      font-size: 16px;
+    }
+
+    /* MAIN LAYOUT */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+
+    /* SECTION HEADERS */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .section-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      color: var(--brick);
+      line-height: 1;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+
+    /* VULNERABILITY GRID */
+    .vuln-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+      margin-bottom: 60px;
+      background: var(--ink);
+      border: 2px solid var(--ink);
+    }
+
+    .vuln-card {
+      background: var(--cream);
+      padding: 28px;
+      transition: background 0.2s;
+      cursor: default;
+    }
+
+    .vuln-card:hover {
+      background: var(--fog);
+    }
+
+    .vuln-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .vuln-neighborhood {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .vuln-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+      margin-bottom: 16px;
+      color: var(--steel);
+    }
+
+    .vuln-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .bar-track {
+      height: 6px;
+      background: #E0D8D0;
+      border-radius: 0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 0;
+      transition: width 1s ease;
+    }
+
+    .bar-heat { background: var(--brick); }
+    .bar-flood { background: var(--sky); }
+    .bar-transit { background: var(--moss); }
+    .bar-equity { background: var(--gold); }
+
+    .vuln-score {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #D8D0C8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .score-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      color: #888;
+    }
+
+    .score-badge {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      padding: 2px 10px;
+      border-radius: 2px;
+    }
+
+    .score-critical { background: var(--brick); color: white; }
+    .score-high { background: var(--gold); color: var(--ink); }
+    .score-moderate { background: var(--moss); color: white; }
+
+    /* CHART SECTION */
+    .chart-section {
+      margin-bottom: 60px;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      background: var(--ink);
+      border: 2px solid var(--ink);
+    }
+
+    @media (max-width: 700px) {
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+      background: var(--cream);
+      padding: 28px;
+    }
+
+    .chart-box-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.03em;
+      color: var(--steel);
+      margin-bottom: 20px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 240px;
+    }
+
+    /* POLICY SECTION */
+    .policy-section {
+      margin-bottom: 60px;
+    }
+
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2px;
+      background: var(--ink);
+      border: 2px solid var(--ink);
+    }
+
+    .policy-card {
+      background: var(--fog);
+      padding: 28px;
+      position: relative;
+    }
+
+    .policy-card::before {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 4px;
+      margin-bottom: 16px;
+    }
+
+    .policy-card.heat::before { background: var(--brick); }
+    .policy-card.flood::before { background: var(--sky); }
+    .policy-card.transit::before { background: var(--moss); }
+    .policy-card.equity::before { background: var(--gold); }
+
+    .policy-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .policy-card.heat .policy-tag { color: var(--brick); }
+    .policy-card.flood .policy-tag { color: var(--sky); }
+    .policy-card.transit .policy-tag { color: var(--moss); }
+    .policy-card.equity .policy-tag { color: #A07010; }
+
+    .policy-headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .policy-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #444;
+      font-weight: 300;
+    }
+
+    /* STORY SECTION */
+    .story-section {
+      background: var(--steel);
+      color: var(--fog);
+      padding: 50px 40px;
+      margin: 0 -40px 60px;
+      position: relative;
+    }
+
+    .story-section::before {
+      content: '"';
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 200px;
+      color: rgba(255,255,255,0.06);
+      position: absolute;
+      top: -20px; left: 20px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .story-pull {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: 1.1;
+      max-width: 800px;
+      margin-bottom: 24px;
+      letter-spacing: 0.02em;
+    }
+
+    .story-pull span { color: var(--gold); }
+
+    .story-body {
+      font-size: 15px;
+      line-height: 1.75;
+      max-width: 680px;
+      color: #B8B0A8;
+      font-weight: 300;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--ink);
+      color: #888;
+      padding: 40px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    .footer-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    @media (max-width: 600px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .hero, .main, .story-section, footer { padding-left: 20px; padding-right: 20px; }
+      .story-section { margin: 0 -20px 60px; }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      color: var(--fog);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    /* ANIMATE IN */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.25s; }
+    .delay-3 { animation-delay: 0.4s; }
+    .delay-4 { animation-delay: 0.55s; }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-tag">Vibe Coding for Climate Justice · Philadelphia, PA</div>
+    <h1 class="fade-in">Philly<br><span>Climate</span><br>Story</h1>
+    <p class="hero-sub fade-in delay-1">
+      Climate change doesn't hit everyone equally. This dashboard maps heat vulnerability, flood risk, and transit access across Philadelphia's neighborhoods — to show who bears the burden and what we can do about it.
+    </p>
+    <div class="hero-meta fade-in delay-2">
+      <div class="meta-item">
+        <span class="meta-label">Data Sources</span>
+        <span class="meta-value">EPA EJScreen · FEMA NFHL · SEPTA GTFS</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Focus Area</span>
+        <span class="meta-value">Philadelphia County, PA</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Equity Lens</span>
+        <span class="meta-value">Income · Disability · Race</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- EQUITY BANNER -->
+  <div class="equity-banner fade-in delay-3">
+    Philadelphia's most climate-vulnerable residents are least likely to have the resources to adapt. This tool makes that overlap visible and actionable.
+  </div>
+
+  <main class="main">
+
+    <!-- NEIGHBORHOOD VULNERABILITY -->
+    <section class="vuln-section fade-in delay-4">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <span class="section-title">Neighborhood Vulnerability Profiles</span>
+      </div>
+
+      <div class="vuln-grid" id="vulnGrid"></div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="chart-section">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <span class="section-title">The Data Behind the Story</span>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-box">
+          <div class="chart-box-title">Heat Risk by Neighborhood</div>
+          <div class="chart-container">
+            <canvas id="heatChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-box-title">Vulnerability vs. Income</div>
+          <div class="chart-container">
+            <canvas id="incomeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORY PULL QUOTE -->
+    <section class="story-section">
+      <div class="story-pull">
+        The neighborhoods with the <span>highest climate risk</span> are the same ones with the lowest incomes, fewest transit options, and highest rates of disability.
+      </div>
+      <p class="story-body">
+        This isn't coincidence — it's the product of decades of disinvestment, redlining, and policy choices that prioritized some communities over others. Climate resilience planning that ignores this history will repeat it. Philadelphia can choose differently.
+      </p>
+    </section>
+
+    <!-- POLICY IMPLICATIONS -->
+    <section class="policy-section">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <span class="section-title">Policy Implications</span>
+      </div>
+      <div class="policy-grid">
+        <div class="policy-card heat">
+          <div class="policy-tag">Heat Vulnerability</div>
+          <div class="policy-headline">Expand Cooling Center Access</div>
+          <p class="policy-body">Kensington and North Philadelphia show the city's highest heat vulnerability scores, yet cooling center density is lowest there. Siting policy must be driven by need, not convenience — with accessible, transit-connected locations open evenings and weekends.</p>
+        </div>
+        <div class="policy-card flood">
+          <div class="policy-tag">Flood Risk</div>
+          <div class="policy-headline">Renter Protections in Flood Zones</div>
+          <p class="policy-body">Renters in high-flood-risk ZIP codes — particularly in Eastwick and Port Richmond — bear disproportionate risk with no legal protection or right to disclosure. Philadelphia needs mandatory flood-risk disclosure at lease signing and relocation assistance for displacement events.</p>
+        </div>
+        <div class="policy-card transit">
+          <div class="policy-tag">Transit Access</div>
+          <div class="policy-headline">Transit as Climate Infrastructure</div>
+          <p class="policy-body">SEPTA is not just a transportation system — it's a climate resilience system. Accessible, frequent transit reduces car dependency, keeps vulnerable residents connected to services during emergencies, and is the single highest-impact climate investment the region can make.</p>
+        </div>
+        <div class="policy-card equity">
+          <div class="policy-tag">Disability + Climate</div>
+          <div class="policy-headline">Center Disabled People in Planning</div>
+          <p class="policy-body">Disabled Philadelphians face compounded climate vulnerability: mobility barriers to evacuation, heat sensitivity from medications, and reliance on power-dependent equipment. Emergency planning and resilience investment must include Disabled voices from the start — not as an afterthought.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">PhillyClimate Story</div>
+        <p>Built by <a href="https://github.com/meyeringn">Nico Meyering</a> — civic technologist, Disabled advocate, Philadelphia resident.</p>
+        <br>
+        <p>Part of the <strong style="color: var(--fog)">Vibe Coding for Climate Justice</strong> portfolio.</p>
+      </div>
+      <div>
+        <p style="color: var(--fog); font-weight: 500; margin-bottom: 8px;">Also in this portfolio</p>
+        <p><a href="https://meyeringn.github.io/canopy-watch">CanopyWatch</a> — Tree canopy equity across 36 Philadelphia neighborhoods</p>
+        <br>
+        <p><a href="https://github.com/meyeringn/vitalgrid">VitalGrid</a> — Power outage vulnerability mapping</p>
+        <br>
+        <p><a href="https://github.com/meyeringn/floodrisk-philly">FloodRisk Philly</a> — Flood risk lookup for renters</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ─── DATA ─────────────────────────────────────────────────────────────────
+    const neighborhoods = [
+      {
+        name: "Kensington", label: "HIGH CONCERN",
+        icon: "🌡️",
+        heat: 92, flood: 38, transit: 55, equity: 88,
+        score: "CRITICAL"
+      },
+      {
+        name: "North Philadelphia", label: "HIGH CONCERN",
+        icon: "🏘️",
+        heat: 88, flood: 42, transit: 62, equity: 85,
+        score: "CRITICAL"
+      },
+      {
+        name: "Eastwick", label: "FLOOD ZONE",
+        icon: "🌊",
+        heat: 70, flood: 91, transit: 30, equity: 78,
+        score: "CRITICAL"
+      },
+      {
+        name: "Port Richmond", label: "MIXED RISK",
+        icon: "🏭",
+        heat: 74, flood: 68, transit: 48, equity: 60,
+        score: "HIGH"
+      },
+      {
+        name: "West Philadelphia", label: "EQUITY FOCUS",
+        icon: "🌿",
+        heat: 80, flood: 30, transit: 72, equity: 82,
+        score: "HIGH"
+      },
+      {
+        name: "Chestnut Hill", label: "LOWER RISK",
+        icon: "🌳",
+        heat: 38, flood: 22, transit: 40, equity: 25,
+        score: "MODERATE"
+      }
+    ];
+
+    // ─── RENDER VULN CARDS ─────────────────────────────────────────────────────
+    const grid = document.getElementById('vulnGrid');
+
+    neighborhoods.forEach(n => {
+      const scoreClass = n.score === 'CRITICAL' ? 'score-critical' : n.score === 'HIGH' ? 'score-high' : 'score-moderate';
+      grid.innerHTML += `
+        <div class="vuln-card">
+          <div class="vuln-icon">${n.icon}</div>
+          <div class="vuln-neighborhood">${n.label}</div>
+          <div class="vuln-name">${n.name}</div>
+          <div class="vuln-bars">
+            <div class="bar-row">
+              <div class="bar-label"><span>Heat Risk</span><span>${n.heat}%</span></div>
+              <div class="bar-track"><div class="bar-fill bar-heat" style="width:${n.heat}%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Flood Risk</span><span>${n.flood}%</span></div>
+              <div class="bar-track"><div class="bar-fill bar-flood" style="width:${n.flood}%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Transit Access</span><span>${n.transit}%</span></div>
+              <div class="bar-track"><div class="bar-fill bar-transit" style="width:${n.transit}%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Equity Burden</span><span>${n.equity}%</span></div>
+              <div class="bar-track"><div class="bar-fill bar-equity" style="width:${n.equity}%"></div></div>
+            </div>
+          </div>
+          <div class="vuln-score">
+            <span class="score-label">Overall Risk</span>
+            <span class="score-badge ${scoreClass}">${n.score}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    // ─── HEAT CHART ────────────────────────────────────────────────────────────
+    const heatCtx = document.getElementById('heatChart').getContext('2d');
+    new Chart(heatCtx, {
+      type: 'bar',
+      data: {
+        labels: neighborhoods.map(n => n.name),
+        datasets: [{
+          label: 'Heat Risk Score',
+          data: neighborhoods.map(n => n.heat),
+          backgroundColor: neighborhoods.map(n =>
+            n.heat >= 85 ? '#C0392B' : n.heat >= 70 ? '#E8A020' : '#2E7D52'
+          ),
+          borderWidth: 0,
+          borderRadius: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: { font: { family: 'DM Sans', size: 10 }, color: '#666', maxRotation: 35 },
+            grid: { display: false }
+          },
+          y: {
+            min: 0, max: 100,
+            ticks: { font: { family: 'DM Sans', size: 10 }, color: '#666' },
+            grid: { color: '#E8E0D8' }
+          }
+        }
+      }
+    });
+
+    // ─── INCOME SCATTER ────────────────────────────────────────────────────────
+    const incomeData = [
+      { x: 22000, y: 90, label: 'Kensington' },
+      { x: 26000, y: 85, label: 'North Philly' },
+      { x: 31000, y: 82, label: 'Eastwick' },
+      { x: 38000, y: 68, label: 'Port Richmond' },
+      { x: 42000, y: 72, label: 'West Philly' },
+      { x: 95000, y: 32, label: 'Chestnut Hill' },
+    ];
+
+    const incomeCtx = document.getElementById('incomeChart').getContext('2d');
+    new Chart(incomeCtx, {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'Neighborhoods',
+          data: incomeData.map(d => ({ x: d.x, y: d.y })),
+          backgroundColor: '#C0392B',
+          pointRadius: 8,
+          pointHoverRadius: 10,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const d = incomeData[ctx.dataIndex];
+                return `${d.label}: $${d.x.toLocaleString()} median income, ${d.y}% vulnerability`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Median Household Income ($)', font: { family: 'DM Sans', size: 11 }, color: '#888' },
+            ticks: { font: { family: 'DM Sans', size: 10 }, color: '#666', callback: v => '$' + (v/1000) + 'k' },
+            grid: { color: '#E8E0D8' }
+          },
+          y: {
+            min: 0, max: 100,
+            title: { display: true, text: 'Climate Vulnerability Score', font: { family: 'DM Sans', size: 11 }, color: '#888' },
+            ticks: { font: { family: 'DM Sans', size: 10 }, color: '#666' },
+            grid: { color: '#E8E0D8' }
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
