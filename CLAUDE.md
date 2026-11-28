@@ -7,7 +7,7 @@ A single-page, static civic tool (GitHub Pages, no build step). Residents find t
 
 ## Hard rules
 1. **No secrets, ever.** No API keys, tokens or proxy URLs with keys in client code. The old version called `api.anthropic.com` from the browser. Never bring that back. If AI generation is ever needed, it goes through a server-side proxy the owner controls, and never with unverified numbers.
-2. **Every number has a source.** Data is fetched live from the sources listed in `DATA.md` and in the `SRC` config at the top of the script. Never hard-code or invent statistics. Anything illustrative must be labeled as illustrative on the page.
+2. **Every number has a source.** Data comes from the sources listed in `DATA.md` and in the `SRC` config at the top of the script. Census numbers come from `data/acs-*.json`, which only `scripts/fetch_census.py` writes, via the Refresh Census data workflow. Never edit them by hand, and never call `api.census.gov` from the page. Never hard-code or invent statistics. Anything illustrative must be labeled as illustrative on the page.
 3. **Identity-first language.** Write "Disabled people" and "Disabled residents," never "people with disabilities." Capitalize Disabled.
 4. **Accessibility gate (WCAG 2.2 AA).** Use semantic landmarks, heading order, labeled inputs, full keyboard operation and visible focus. Every map or chart needs a text or table equivalent. Respect `prefers-reduced-motion`. Text contrast must be at least 4.5:1 (large text 3:1), checked by computing it, not by eye. Never use color alone to carry meaning.
 5. **Fail soft.** Each data source loads on its own and shows its status in the status bar. If one fails, the rest of the page still works.
