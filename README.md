@@ -1,38 +1,33 @@
-# 🌡️ PhillyClimate Story
+# Philly Climate Story
 
-**An interactive climate equity dashboard for Philadelphia neighborhoods.**
+**Every block has a climate story. Find yours, then tell City Council.**
 
-PhillyClimate Story maps the intersection of heat vulnerability, flood risk, and transit access across Philadelphia — because climate change doesn’t hit everyone equally. This tool is built to support policymakers, advocates, and community organizers working on frontline climate resilience.
+Philly Climate Story is a free, open-source civic tool for Philadelphia. Put in an address, and your block turns into a rowhouse. Lit windows show the City's heat vulnerability ranking, water at the marble steps shows the FEMA flood zone, and rows of doors and neighbors show how many households have no car and how many residents are Disabled. A citywide map, a sortable table and a live "overlap" grid show where these burdens pile up. A letter builder then turns your block's numbers into a cited note to your district Councilmember.
 
-## What It Shows
+👉 **Live:** [meyeringn.github.io/philly-climate-story](https://meyeringn.github.io/philly-climate-story/)
 
-- 🌡️ **Heat Vulnerability** — neighborhood-level heat risk using EPA EJScreen data
-- 🌊 **Flood Risk** — FEMA flood zone exposure by ZIP code
-- 🚌 **Transit Access** — proximity to SEPTA service as a resilience factor
-- ♿ **Equity Lens** — overlays income, disability status, and race/ethnicity
+## What it does
+- 🏠 **Your block's story:** address search, "use my location," or click the map
+- 🗺️ **Citywide map:** heat vulnerability, Disabled residents, homes without a car and lower income by census tract, plus a FEMA flood-zone overlay
+- 📊 **The overlap:** a quartile grid, worked out live, showing how often the most heat-vulnerable tracts are also the ones with the most Disabled residents, car-free homes or lower incomes
+- ✉️ **Tell City Council:** a cited letter built in your browser from your block's data, with no AI and no account
+- ♿ **Accessible by design:** keyboard-operable, table alternative to the map, Atkinson Hyperlegible type, WCAG 2.2 AA contrast, reduced-motion support
 
-## Why It Matters
+## Data
+City of Philadelphia Heat Vulnerability Index · FEMA National Flood Hazard Layer · U.S. Census ACS 2015–2019 · City Council Districts (2024) · OpenStreetMap Nominatim. Everything is fetched live. See **[DATA.md](DATA.md)** for methods and limits.
 
-Philadelphia’s most climate-vulnerable residents — low-income renters, Disabled people, transit-dependent communities — are least likely to have the resources to adapt. This dashboard makes that overlap visible and actionable.
+## Built with
+Plain HTML, CSS and JavaScript in one file, with [Leaflet](https://leafletjs.com/) 1.9.4 vendored in `vendor/`. There's no build step: edit `index.html` and push.
 
-## Live Tool
+## Publishing on GitHub Pages
+Settings → Pages → Build and deployment → Source: **Deploy from a branch** → Branch: **main** / **(root)** → Save. The site appears at the link above within a few minutes.
 
-👉 [meyeringn.github.io/philly-climate-story](https://meyeringn.github.io/philly-climate-story)
+## Contributing
+Ideas, corrections and data fixes are welcome via [issues](https://github.com/meyeringn/philly-climate-story/issues). AI-assisted contributors: read **[CLAUDE.md](CLAUDE.md)** first.
 
-## Built With
+## Part of the Vibe Coding for Climate Justice portfolio
+See also: [CanopyWatch](https://meyeringn.github.io/canopy-watch/) · [FloodRisk Philly](https://meyeringn.github.io/floodrisk-philly/) · [VitalGrid](https://meyeringn.github.io/vitalgrid/) · [ClimateRefuge Philly](https://meyeringn.github.io/climate-refuge-philly/)
 
-- HTML / CSS / JavaScript
-- [Leaflet.js](https://leafletjs.com/) for mapping
-- [Chart.js](https://www.chartjs.org/) for visualizations
-- EPA EJScreen open data
-- FEMA National Flood Hazard Layer
+---
 
-## Part of the Vibe Coding for Climate Justice Portfolio
-
-This project is part of a civic tech portfolio built at the intersection of climate equity, disability justice, and community data — under the banner of **Vibe Coding for Climate Justice**.
-
-See also: [CanopyWatch](https://meyeringn.github.io/canopy-watch) · [VitalGrid](https://github.com/meyeringn/vitalgrid) · [FloodRisk Philly](https://github.com/meyeringn/floodrisk-philly)
-
------
-
-*Built by Nico Meyering — civic technologist, Disabled advocate, Philadelphia resident.*
+*Built by Nico Meyering, a Disabled transit rider, civic technologist and proud Philadelphian. Independent community tool, not an official City product.*
