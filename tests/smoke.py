@@ -49,22 +49,28 @@ COUNCIL = {"type": "FeatureCollection", "features": [{"type": "Feature", "proper
 CORS = {"access-control-allow-origin": "*"}
 
 
+# The site reads Census numbers from data/acs-*.json snapshots (made by scripts/fetch_census.py)
+SNAP_OLD = {"retrieved": "test", "tracts": {
+    row[2] + row[3] + row[4]: [float(row[0]), (int(row[1]) if int(row[1]) >= 0 else None), float(p_[0])]
+    for row, p_ in zip(sub[1:], prof[1:])}}
+SNAP_NEW = {"retrieved": "test", "tracts": {"42101020000": [31.4, 41000, 44.0]}}
+
+
 def route(r):
     u = r.request.url
+    if u.endswith("/data/acs-2015-2019.json"):
+        return r.fulfill(json=SNAP_OLD)
+    if u.endswith("/data/acs-2020-2024.json"):
+        return r.fulfill(json=SNAP_NEW)
     if u.startswith(f"http://127.0.0.1:{PORT}/"):
         return r.continue_()
     if "heat_vulnerability_ct" in u:
         return r.fulfill(json={"type": "FeatureCollection", "features": feats}, headers=CORS)
     if "Council_Districts" in u:
         return r.fulfill(json=COUNCIL, headers=CORS)
-    if "acs/acs5/subject" in u and "/2024/" in u:  # newer figures, one tract
-        return r.fulfill(json=[sub[0], ["31.4", "41000", "42", "101", "020000"]], headers=CORS)
-    if "acs/acs5/profile" in u and "/2024/" in u:
-        return r.fulfill(json=[prof[0], ["44.0", "42", "101", "020000"]], headers=CORS)
-    if "acs/acs5/subject" in u:
-        return r.fulfill(json=sub, headers=CORS)
-    if "acs/acs5/profile" in u:
-        return r.fulfill(json=prof, headers=CORS)
+    if "api.census.gov" in u:
+        failures.append("page called the Census API directly (it needs a key; use the data/ snapshots)")
+        return r.abort()
     if "tigerweb" in u:
         return r.fulfill(json={"features": [{"attributes": {"GEOID": "42101020000", "BASENAME": "200"}}]}, headers=CORS)
     if "NFHL" in u and "/query" in u:
@@ -120,6 +126,7 @@ def main():
         letter = pg.input_value("#letterText")
         check("Jamie Gauthier" in letter and "2020–2024" in letter, "letter names the Councilmember and cites years")
         check("api.anthropic.com" not in pg.content(), "no client-side AI API call")
+        check("api.census.gov" not in pg.content(), "no direct Census API call (needs a key)")
 
         # Map, layers, flood overlay, table
         n_paths = pg.locator("#map path.leaflet-interactive").count()
@@ -166,6 +173,17 @@ def main():
         pg.fill("#addr", "x"); pg.click("#finder button[type=submit]"); pg.wait_for_timeout(500)
         check("didn't load" in pg.inner_text("#finderStatus"), "address search explains the outage")
         check(not errs2, "no JavaScript errors during an outage")
+        b.close()
+
+        # Census snapshot missing (e.g. before the first refresh): heat data still works
+        b = p.chromium.launch(**launch); pg = b.new_page(); errs3 = []
+        pg.on("pageerror", lambda e: errs3.append(str(e)))
+        pg.route("**/*", lambda r: r.fulfill(status=404, body="") if "/data/acs-" in r.request.url else route(r))
+        pg.goto(BASE); pg.wait_for_function("document.querySelector('#st-acs').dataset.state!=='loading'", timeout=15000)
+        check(pg.get_attribute("#st-acs", "data-state") == "err" and pg.get_attribute("#st-hvi", "data-state") == "ok",
+              "missing Census snapshot fails soft; heat data still loads")
+        check("didn't load" in pg.inner_text("#tourStage"), "tour explains missing Census data")
+        check(not errs3, "no JavaScript errors without Census data")
         b.close()
     httpd.shutdown()
     print(f"\n{'FAILED: ' + str(len(failures)) if failures else 'ALL PASSED'}")

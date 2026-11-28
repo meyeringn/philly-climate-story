@@ -1,0 +1,42 @@
+name: Refresh Census data
+
+# Downloads the Census numbers into data/ using the CENSUS_API_KEY repository
+# secret, so the key never appears in the website. Run it by hand from the
+# Actions tab ("Run workflow"), and it also re-checks every quarter in case the
+# Census Bureau revises or releases data.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 14 2 1,4,7,10 *"   # 2nd of Jan/Apr/Jul/Oct, mid-morning ET
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download Census figures
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: python scripts/fetch_census.py
+
+      - name: Save if anything changed
+        run: |
+          git config user.name "census-refresh-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Ignore the "retrieved" date when deciding whether the numbers changed
+          if git diff --quiet -I '"retrieved"' -- data/ && [ -z "$(git ls-files --others --exclude-standard data/)" ]; then
+            echo "Census numbers unchanged."
+            exit 0
+          fi
+          git add data/acs-*.json
+          git commit -m "Refresh Census ACS snapshots (automated)"
+          git push

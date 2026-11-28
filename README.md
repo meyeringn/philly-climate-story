@@ -16,7 +16,7 @@ Philly Climate Story is a free, open-source civic tool for Philadelphia. Put in 
 - ♿ **Accessible by design:** keyboard-operable, table alternative to the map, Atkinson Hyperlegible type, WCAG 2.2 AA contrast, reduced-motion support
 
 ## Data
-City of Philadelphia Heat Vulnerability Index · FEMA National Flood Hazard Layer · U.S. Census ACS (2015–2019 citywide, 2020–2024 for a searched block) · City Council Districts (2024) · Philadelphia Neighborhoods (Abaca Labs, CC BY 4.0) · OpenStreetMap Nominatim. Everything is fetched live. See **[DATA.md](DATA.md)** for methods and limits.
+City of Philadelphia Heat Vulnerability Index · FEMA National Flood Hazard Layer · U.S. Census ACS (2015–2019 citywide, 2020–2024 for a searched block) · City Council Districts (2024) · Philadelphia Neighborhoods (Abaca Labs, CC BY 4.0) · OpenStreetMap Nominatim. City, FEMA and neighborhood data are fetched live. Census numbers are refreshed into `data/` by a GitHub Action, because the Census API needs a key and keys never go in the website. See **[DATA.md](DATA.md)** for methods, limits and how to refresh.
 
 ## Quality checks
 Every pull request runs `tests/smoke.py` on GitHub Actions. It serves the site, swaps every outside data source for small fake fixtures, clicks through search, map, table, tour and letter, runs an axe-core accessibility scan, checks a phone-width screen and a data outage, and fails on any JavaScript error. It also checks that no API keys slipped into the code. Run it yourself with `pip install playwright && python -m playwright install chromium && python tests/smoke.py`.

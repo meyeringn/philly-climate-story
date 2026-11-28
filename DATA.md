@@ -1,6 +1,6 @@
 # Data sources and methods
 
-Everything on the page is fetched live in the visitor's browser when the page loads. Nothing is hard-coded, and nothing is sent to a server we run.
+Most data is fetched live in the visitor's browser when the page loads. The exception is the Census numbers. The Census API now requires a key on every request, and keys never go in the website, so a GitHub Action (`.github/workflows/refresh-census.yml`) downloads them into `data/acs-2015-2019.json` and `data/acs-2020-2024.json` using the `CENSUS_API_KEY` repository secret. It runs on demand and every quarter. Each file records the date it was retrieved. Nothing is hard-coded by hand, and nothing a visitor types is sent to a server we run.
 
 | What the page shows | Source | How it's used |
 |---|---|---|
@@ -11,7 +11,7 @@ Everything on the page is fetched live in the visitor's browser when the page lo
 | Median household income | Census ACS 5-year 2015–2019, `S1901_C01_012E` | Dollars by tract. The "lower income" map layer sorts it low-to-high. |
 | Council district | City of Philadelphia, [Council Districts 2024](https://opendataphilly.org/datasets/city-council-districts/), field `district` | Point-in-polygon lookup. Councilmember names are a small hand-kept table in `index.html` (`COUNCIL`), current as of November 2026. |
 | Neighborhood names | [Philadelphia Neighborhoods](https://opendataphilly.org/datasets/philadelphia-neighborhoods/), Abaca Labs (formerly Azavea), CC BY 4.0, stored in `data/neighborhoods.geojson` (see `data/LICENSE-neighborhoods.txt`) | Each tract is labeled with the neighborhood covering most of it, found by sampling a 7×7 grid of points inside the tract. A second name is added when it covers at least 30%. A searched address gets the exact neighborhood it falls in. Philadelphia has no official neighborhood map, so these are best-fit labels. |
-| Newer figures for a searched block | Census [TIGERweb](https://tigerweb.geo.census.gov/) 2020 tracts (`Tracts_Blocks/MapServer/10`), then ACS 5-year **2020–2024** (same three variables) | Used only for the exact point someone searches or clicks, and shown with its years next to the older 2015–2019 figure. |
+| Newer figures for a searched block | Census [TIGERweb](https://tigerweb.geo.census.gov/) 2020 tracts (`Tracts_Blocks/MapServer/10`, live, no key needed), then that tract's row in the ACS 5-year **2020–2024** snapshot (same three variables) | Used only for the exact point someone searches or clicks, and shown with its years next to the older 2015–2019 figure. |
 | Address search | OpenStreetMap [Nominatim](https://nominatim.openstreetmap.org/), bounded to Philadelphia | Runs only when someone presses "Find my block," per Nominatim's usage policy (no autocomplete). |
 
 ## Why the map uses ACS 2015–2019 when newer numbers exist
@@ -31,3 +31,8 @@ The earlier version of this README cited EPA EJScreen. EPA took EJScreen offline
 
 ## "Two blocks, one city" tour
 The tour's stops are picked from the data every time the page loads, leaving out park and institutional tracts (numbers starting with 98) and tracts missing data: (1) the most and least heat-vulnerable tracts; (2) the tract with the highest Disabled share among the most heat-vulnerable quarter; (3) the tract with the highest share of car-free homes among that same quarter. "Philly's middle tract" isn't a real place. It's the median of each measure across all tracts, used as a yardstick.
+
+## Refreshing the Census numbers
+1. Get a free key at https://api.census.gov/data/key_signup.html. It arrives by email, and you activate it from the link.
+2. In GitHub, open the repo's Settings → Secrets and variables → Actions → New repository secret. Name it `CENSUS_API_KEY` and paste the key as its value.
+3. Actions tab → **Refresh Census data** → **Run workflow**. In about a minute, it commits the two `data/acs-*.json` files and the site starts using them.

@@ -477,15 +477,17 @@
          '?where=1%3D1&outFields=geoid10,name10,hvi_score,hei_score,hsi_score,year&outSR=4326&geometryPrecision=5&f=geojson',
     council: 'https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0/query' +
              '?where=1%3D1&outFields=district&outSR=4326&geometryPrecision=5&f=geojson',
-    acsSubject: 'https://api.census.gov/data/2019/acs/acs5/subject?get=S1810_C03_001E,S1901_C01_012E&for=tract:*&in=state:42%20county:101',
-    acsProfile: 'https://api.census.gov/data/2019/acs/acs5/profile?get=DP04_0058PE&for=tract:*&in=state:42%20county:101',
+    // Census figures are downloaded into this repo by .github/workflows/refresh-census.yml, because the Census API
+    // now requires a key and keys never go in client code (CLAUDE.md rule 1). Format: { tracts: { GEOID: [dis%, income$, nocar%] } }
+    acsOld: 'data/acs-2015-2019.json',   // 2010 tract boundaries: matches the City's heat index
+    acsNew: 'data/acs-2020-2024.json',   // 2020 tract boundaries: used for a searched address
     fema: 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer',
     geocode: 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&bounded=1&viewbox=-75.2803,40.1379,-74.9558,39.8670&q=',
     // Neighborhood boundaries: OpenDataPhilly / Abaca Labs, CC BY 4.0, stored in this repo
     hoods: 'data/neighborhoods.geojson',
     // Newer Census figures for the exact searched point: find its 2020 tract, then ask ACS 2020-2024 about that tract
     tiger2020: 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/10/query',
-    acsNewYear: 2024, acsNewLabel: '2020–2024'
+    acsNewLabel: '2020–2024'
   };
   // District Councilmembers, current as of November 2026 (verify at phlcouncil.com).
   const COUNCIL = {
@@ -626,13 +628,12 @@
     setStatus('hvi', 'ok', `City Heat Vulnerability Index${yr ? ' (' + yr + ')' : ''}: ${S.tracts.length} tracts`);
   }
   async function loadACS() {
-    const [sub, prof] = await Promise.all([getJSON(SRC.acsSubject), getJSON(SRC.acsProfile)]);
-    const idx = (rows, name) => rows[0].indexOf(name);
-    const join = (rows, fn) => { const iS = idx(rows, 'state'), iC = idx(rows, 'county'), iT = idx(rows, 'tract');
-      rows.slice(1).forEach(r => { const t = S.byId.get(r[iS] + r[iC] + r[iT]); if (t) fn(t, r); }); };
-    const iDis = idx(sub, 'S1810_C03_001E'), iInc = idx(sub, 'S1901_C01_012E'), iCar = idx(prof, 'DP04_0058PE');
-    join(sub, (t, r) => { t.dis = acsNum(r[iDis]); t.inc = acsNum(r[iInc]); t.incBurden = t.inc == null ? null : -t.inc; });
-    join(prof, (t, r) => { t.nocar = acsNum(r[iCar]); });
+    const snap = await getJSON(SRC.acsOld);
+    if (!snap.tracts) throw new Error('empty snapshot');
+    Object.entries(snap.tracts).forEach(([id, [dis, inc, nocar]]) => {
+      const t = S.byId.get(id); if (!t) return;
+      t.dis = acsNum(dis); t.inc = acsNum(inc); t.nocar = acsNum(nocar); t.incBurden = t.inc == null ? null : -t.inc;
+    });
     S.acsMatched = S.tracts.filter(t => t.dis != null).length;
     setStatus('acs', 'ok', `Census ACS 2015–2019: matched ${S.acsMatched} tracts`);
   }
@@ -736,10 +737,10 @@
       const r = await getJSON(q, 15000);
       const a = r.features && r.features[0] && r.features[0].attributes;
       if (!a || !a.GEOID) throw new Error('no 2020 tract');
-      const tr = String(a.GEOID).slice(5), base = `https://api.census.gov/data/${SRC.acsNewYear}/acs/acs5`, geo = `&for=tract:${tr}&in=state:42%20county:101`;
-      const [sub, prof] = await Promise.all([getJSON(`${base}/subject?get=S1810_C03_001E,S1901_C01_012E${geo}`), getJSON(`${base}/profile?get=DP04_0058PE${geo}`)]);
-      const col = (rows, name) => rows[1][rows[0].indexOf(name)];
-      S.recent = { tract: a.BASENAME || tr, dis: acsNum(col(sub, 'S1810_C03_001E')), inc: acsNum(col(sub, 'S1901_C01_012E')), nocar: acsNum(col(prof, 'DP04_0058PE')) };
+      if (!S.acsNew) S.acsNew = await getJSON(SRC.acsNew);   // fetched once, on first search
+      const row = S.acsNew.tracts && S.acsNew.tracts[String(a.GEOID)];
+      if (!row) throw new Error('2020 tract not in snapshot');
+      S.recent = { tract: a.BASENAME || String(a.GEOID).slice(5), dis: acsNum(row[0]), inc: acsNum(row[1]), nocar: acsNum(row[2]) };
     } catch (e) { S.recent = { failed: true }; console.warn('Recent Census', e); }
     if (req !== S.req) return;
     renderBlock(); renderLetter();
@@ -1006,7 +1007,8 @@
     if (!S.tracts.length) return;
     await hd; assignHoods();
     paint(); renderTable();
-    await loadACS().catch(e => { setStatus('acs', 'err', 'Census data failed to load, so heat data is shown alone.'); console.warn('ACS', e); });
+    await loadACS().catch(e => { setStatus('acs', 'err', 'Census data failed to load, so heat data is shown alone.'); console.warn('ACS', e);
+      $('#tourStage').replaceChildren(el('p', { class: 'hint', text: "The tour needs the Census numbers, which didn't load. Reload the page to try again." })); });
     paint(); renderTable(); renderOverlap(); buildTour();
     await cd;
     // Restore a shared link: #tract=...&at=lat,lng
