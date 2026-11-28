@@ -7,6 +7,13 @@
   <meta name="description" content="Find your Philadelphia block and see how heat vulnerability, flood zones, car-free households and Disabled neighbors overlap, using City, FEMA and Census data. Then write your Councilmember." />
   <meta property="og:title" content="Philly Climate Story" />
   <meta property="og:description" content="Climate change doesn't hit every Philly block the same. Find yours, then tell City Council." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://meyeringn.github.io/philly-climate-story/" />
+  <meta property="og:image" content="https://meyeringn.github.io/philly-climate-story/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A row of brick Philadelphia rowhouses with glowing amber windows under the headline: Every block has a climate story." />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet" />
@@ -169,6 +176,18 @@
     .matrix td.hot { outline: 3px solid var(--soot); outline-offset: -3px; }
     .matrix .axis { font-size: 14px; color: var(--mortar); font-weight: 700; }
 
+    /* ─── TOUR ───────────────────────────────────────────────────────────── */
+    .tour-nav { display: flex; gap: 16px; align-items: center; margin: 8px 0 24px; flex-wrap: wrap; }
+    .tour-stage h3 { font-size: clamp(24px, 3vw, 32px); max-width: 32ch; }
+    .tour-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px; }
+    @media (max-width: 760px) { .tour-pair { grid-template-columns: 1fr; } }
+    .tour-card { background: var(--paper); border: 2px solid var(--line); border-radius: var(--r); padding: 16px; margin: 0; }
+    .tour-card .house { max-width: 260px; margin: 0 auto 12px; }
+    .tour-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0 0 12px; font-size: 16px; }
+    .tour-card dt { color: var(--mortar); }
+    .tour-card dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .tour-card h4 { font-family: 'Fraunces', Georgia, serif; font-size: 22px; margin: 0 0 8px; }
+
     /* ─── LETTER ─────────────────────────────────────────────────────────── */
     .letter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
     @media (max-width: 860px) { .letter-grid { grid-template-columns: 1fr; } }
@@ -235,15 +254,16 @@
     </svg>
   </header>
 
-  <div class="status-bar" aria-label="Data loading status">
+  <aside class="status-bar" aria-label="Data loading status">
     <div class="wrap">
       <ul id="statusList">
         <li id="st-hvi" data-state="loading">City Heat Vulnerability Index</li>
         <li id="st-acs" data-state="loading">Census disability, car and income data</li>
         <li id="st-cd" data-state="loading">Council districts</li>
+        <li id="st-hood" data-state="loading">Neighborhood names</li>
       </ul>
     </div>
-  </div>
+  </aside>
 
   <main id="main">
 
@@ -298,13 +318,14 @@
         <details id="tableDetails">
           <summary>Browse all census tracts as a table</summary>
           <div class="table-tools">
-            <label for="tableFilter">Filter by tract number</label>
-            <input type="text" id="tableFilter" inputmode="decimal" />
+            <label for="tableFilter">Filter by neighborhood or tract number</label>
+            <input type="text" id="tableFilter" />
           </div>
           <div class="table-scroll">
             <table id="tractTable">
-              <caption class="sr-only">Philadelphia census tracts with heat vulnerability rank, percent Disabled residents, percent of homes without a car and median household income. Column headers sort the table.</caption>
+              <caption class="sr-only">Philadelphia census tracts and their main neighborhood, with heat vulnerability rank, percent Disabled residents, percent of homes without a car and median household income. Column headers sort the table.</caption>
               <thead><tr>
+                <th scope="col"><button type="button" data-sort="hood">Neighborhood</button></th>
                 <th scope="col"><button type="button" data-sort="name">Tract</button></th>
                 <th scope="col" class="num"><button type="button" data-sort="hviPct">Heat vulnerability rank</button></th>
                 <th scope="col" class="num"><button type="button" data-sort="dis">% Disabled</button></th>
@@ -333,8 +354,24 @@
           </select>
         </div>
         <p class="overlap-head" id="overlapHead" aria-live="polite">Loading the overlap…</p>
-        <div id="matrixWrap" style="overflow-x:auto"></div>
+        <div id="matrixWrap" style="overflow-x:auto" tabindex="0" role="region" aria-label="Overlap grid (scrolls sideways on small screens)"></div>
         <p class="hint" id="overlapNote"></p>
+      </div>
+    </section>
+
+    <!-- 3½ · GUIDED TOUR -->
+    <section id="tour" aria-labelledby="tour-h">
+      <div class="wrap">
+        <h2 id="tour-h">Two blocks, one city</h2>
+        <p class="section-lede">A short tour of Philadelphia's extremes. Every stop is picked live from the data, so if the City or Census updates its numbers, the tour updates too.</p>
+        <div class="tour-nav">
+          <button class="btn ghost small" type="button" id="tourPrev" aria-controls="tourStage">← Previous</button>
+          <span id="tourCount" class="hint" aria-live="polite"></span>
+          <button class="btn small" type="button" id="tourNext" aria-controls="tourStage">Next stop →</button>
+        </div>
+        <div id="tourStage" class="tour-stage" aria-live="polite">
+          <p class="hint">The tour starts once the City and Census data load.</p>
+        </div>
       </div>
     </section>
 
@@ -398,11 +435,14 @@
           <li><strong>Flood zones:</strong> FEMA <a href="https://www.fema.gov/flood-maps/national-flood-hazard-layer" target="_blank" rel="noopener">National Flood Hazard Layer</a>, queried live at the exact point you search.</li>
           <li><strong>Disabled residents, homes without a car, income:</strong> U.S. Census Bureau, American Community Survey 2015–2019 5-year estimates (tables S1810, DP04 and S1901). These years are used because they share the 2010 tract boundaries the City's heat index uses. Estimates have margins of error, and small tracts are less certain.</li>
           <li><strong>Council districts:</strong> City of Philadelphia, <a href="https://opendataphilly.org/datasets/city-council-districts/" target="_blank" rel="noopener">City Council Districts (2024)</a>.</li>
+          <li><strong>Neighborhood names:</strong> <a href="https://opendataphilly.org/datasets/philadelphia-neighborhoods/" target="_blank" rel="noopener">Philadelphia Neighborhoods</a> by Abaca Labs (formerly Azavea) via OpenDataPhilly, CC BY 4.0. Philly has no official neighborhood map, so names are a best fit and some tracts span two.</li>
+          <li><strong>Newer figures for your exact block:</strong> when you search an address, we find its 2020 census tract (Census TIGERweb) and show 2020–2024 ACS estimates for it. The citywide map and table stay on 2015–2019 so they line up with the City's heat index.</li>
           <li><strong>Address search:</strong> <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>. Map tiles © OpenStreetMap contributors © CARTO.</li>
         </ul>
         <p>Full method notes, and what this tool <em>can't</em> tell you, are in <a href="https://github.com/meyeringn/philly-climate-story/blob/main/DATA.md" target="_blank" rel="noopener">DATA.md</a>. Spotted something off? <a href="https://github.com/meyeringn/philly-climate-story/issues" target="_blank" rel="noopener">Open an issue</a>.</p>
       </div>
     </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
   <footer>
@@ -428,7 +468,6 @@
     </div>
   </footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
   'use strict';
@@ -441,7 +480,12 @@
     acsSubject: 'https://api.census.gov/data/2019/acs/acs5/subject?get=S1810_C03_001E,S1901_C01_012E&for=tract:*&in=state:42%20county:101',
     acsProfile: 'https://api.census.gov/data/2019/acs/acs5/profile?get=DP04_0058PE&for=tract:*&in=state:42%20county:101',
     fema: 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer',
-    geocode: 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&bounded=1&viewbox=-75.2803,40.1379,-74.9558,39.8670&q='
+    geocode: 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&bounded=1&viewbox=-75.2803,40.1379,-74.9558,39.8670&q=',
+    // Neighborhood boundaries: OpenDataPhilly / Abaca Labs, CC BY 4.0, stored in this repo
+    hoods: 'data/neighborhoods.geojson',
+    // Newer Census figures for the exact searched point: find its 2020 tract, then ask ACS 2020-2024 about that tract
+    tiger2020: 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/10/query',
+    acsNewYear: 2024, acsNewLabel: '2020–2024'
   };
   // District Councilmembers, current as of November 2026 (verify at phlcouncil.com).
   const COUNCIL = {
@@ -456,7 +500,10 @@
   };
 
   /* ═══ STATE ═══════════════════════════════════════════════════════════ */
-  const S = { tracts: [], byId: new Map(), council: null, sel: null, point: null, flood: null, district: null, layer: 'hvi', sort: { k: 'hviPct', dir: -1 } };
+  const S = { tracts: [], byId: new Map(), council: null, hoods: null, sel: null, point: null, pointHood: null, flood: null, recent: null, req: 0,
+              district: null, layer: 'hvi', sort: { k: 'hviPct', dir: -1 }, tour: [], tourAt: 0 };
+  const hoodLabel = t => t.hood ? (t.hood2 ? `${t.hood} / ${t.hood2}` : t.hood) : `Tract ${t.name}`;
+  const placeName = t => S.pointHood || (t && t.hood) || (t ? `tract ${t.name}` : '');
 
   /* ═══ HELPERS ═════════════════════════════════════════════════════════ */
   const $ = s => document.querySelector(s);
@@ -552,7 +599,7 @@
       style: f => { const t = S.byId.get(f.properties.id); const sel = S.sel && S.sel.id === t.id;
         return { fillColor: colorFor(t[L_.key], br, L_.ramp), fillOpacity: 0.82, color: sel ? '#1F1A17' : '#FFFDF8', weight: sel ? 3 : 0.8 }; },
       onEachFeature: (f, lyr) => { const t = S.byId.get(f.properties.id);
-        lyr.bindTooltip(`Tract ${t.name}: ${t[L_.key] == null ? 'no data' : L_.fmt(t[L_.key])}`, { sticky: true }); }
+        lyr.bindTooltip(() => `${hoodLabel(t)} (tract ${t.name}): ${t[L_.key] == null ? 'no data' : L_.fmt(t[L_.key])}`, { sticky: true }); }
     }).addTo(map);
     if (floodLayer) floodLayer.bringToFront();
     // Legend
@@ -589,6 +636,31 @@
     S.acsMatched = S.tracts.filter(t => t.dis != null).length;
     setStatus('acs', 'ok', `Census ACS 2015–2019: matched ${S.acsMatched} tracts`);
   }
+  async function loadHoods() {
+    const gj = await getJSON(SRC.hoods);
+    S.hoods = gj.features;
+    setStatus('hood', 'ok', `Neighborhood names: ${S.hoods.length}`);
+  }
+  // Give each tract the neighborhood(s) that cover most of it, by sampling a 7x7 grid of points inside the tract
+  function assignHoods() {
+    if (!S.hoods || !S.tracts.length) return;
+    S.tracts.forEach(t => {
+      const polys = t.geom.type === 'Polygon' ? [t.geom.coordinates] : t.geom.coordinates;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      polys.forEach(p => p[0].forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+      const votes = new Map(); let n = 0;
+      for (let i = 0.5; i < 7; i++) for (let j = 0.5; j < 7; j++) {
+        const pt = [x0 + (x1 - x0) * i / 7, y0 + (y1 - y0) * j / 7];
+        if (!inGeom(pt, t.geom)) continue;
+        const h = S.hoods.find(f => inGeom(pt, f.geometry)); if (!h) continue;
+        votes.set(h.properties.name, (votes.get(h.properties.name) || 0) + 1); n++;
+      }
+      if (!n) { const c = centroid(t.geom), h = S.hoods.find(f => inGeom(c, f.geometry)); if (h) { t.hood = h.properties.name; } return; }
+      const ranked = [...votes.entries()].sort((a, b) => b[1] - a[1]);
+      t.hood = ranked[0][0];
+      t.hood2 = ranked[1] && ranked[1][1] / n >= 0.3 ? ranked[1][0] : null;
+    });
+  }
   async function loadCouncil() {
     const gj = await getJSON(SRC.council);
     S.council = gj.features;
@@ -624,8 +696,10 @@
     selectTract(t, how);
   }
   function selectTract(t, how) {
-    S.sel = t; S.flood = null;
+    S.sel = t; S.flood = null; S.recent = null; S.req++;
     if (how.startsWith('table')) { S.point = null; if (pin && map) { map.removeLayer(pin); pin = null; } }
+    const hp = S.point && S.hoods && S.hoods.find(f => inGeom([S.point.lng, S.point.lat], f.geometry));
+    S.pointHood = hp ? hp.properties.name : null;
     // Council district (by point if we have one, else tract centroid-ish first vertex)
     const p = S.point ? [S.point.lng, S.point.lat] : centroid(t.geom);
     const d = S.council && S.council.find(f => inGeom(p, f.geometry));
@@ -638,10 +712,10 @@
       const blk = document.getElementById('block');
       blk.focus({ preventScroll: true }); blk.scrollIntoView();
     }
-    if (S.point) queryFlood(S.point);
+    if (S.point) { queryFlood(S.point, S.req); queryRecentCensus(S.point, S.req); }
   }
   function centroid(g) { const ring = (g.type === 'Polygon' ? g.coordinates : g.coordinates[0])[0]; let x = 0, y = 0; ring.forEach(c => { x += c[0]; y += c[1]; }); return [x / ring.length, y / ring.length]; }
-  async function queryFlood({ lat, lng }) {
+  async function queryFlood({ lat, lng }, req) {
     const url = `${SRC.fema}/28/query?geometry=${lng},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE,ZONE_SUBTY,SFHA_TF&returnGeometry=false&f=json`;
     try {
       const r = await getJSON(url, 15000);
@@ -651,11 +725,34 @@
       else if (/0\.2/.test(a.ZONE_SUBTY || '')) S.flood = { level: 1, label: 'FEMA Zone X (shaded): 0.2% annual chance flood area' };
       else S.flood = { level: 0, label: `FEMA Zone ${a.FLD_ZONE || 'X'}: minimal flood hazard` };
     } catch (e) { S.flood = { level: -1, label: "FEMA's flood service didn't answer" }; }
+    if (req !== S.req) return; // the person already picked another block
     renderBlock(); renderLetter();
+  }
+  // Newer Census numbers for the exact point (2020 tract boundaries). The citywide map stays on 2015-2019 to match the City's heat index.
+  async function queryRecentCensus({ lat, lng }, req) {
+    S.recent = { loading: true };
+    try {
+      const q = `${SRC.tiger2020}?geometry=${lng},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=GEOID,BASENAME&returnGeometry=false&f=json`;
+      const r = await getJSON(q, 15000);
+      const a = r.features && r.features[0] && r.features[0].attributes;
+      if (!a || !a.GEOID) throw new Error('no 2020 tract');
+      const tr = String(a.GEOID).slice(5), base = `https://api.census.gov/data/${SRC.acsNewYear}/acs/acs5`, geo = `&for=tract:${tr}&in=state:42%20county:101`;
+      const [sub, prof] = await Promise.all([getJSON(`${base}/subject?get=S1810_C03_001E,S1901_C01_012E${geo}`), getJSON(`${base}/profile?get=DP04_0058PE${geo}`)]);
+      const col = (rows, name) => rows[1][rows[0].indexOf(name)];
+      S.recent = { tract: a.BASENAME || tr, dis: acsNum(col(sub, 'S1810_C03_001E')), inc: acsNum(col(sub, 'S1901_C01_012E')), nocar: acsNum(col(prof, 'DP04_0058PE')) };
+    } catch (e) { S.recent = { failed: true }; console.warn('Recent Census', e); }
+    if (req !== S.req) return;
+    renderBlock(); renderLetter();
+  }
+  // The newest numbers we have for the selected block, with their years
+  function blockNumbers(t) {
+    const r = S.recent && !S.recent.loading && !S.recent.failed ? S.recent : null;
+    const pick = k => r && r[k] != null ? { v: r[k], yr: SRC.acsNewLabel, old: t[k] } : { v: t[k], yr: '2015–2019', old: null };
+    return { dis: pick('dis'), nocar: pick('nocar'), inc: pick('inc'), recentTract: r ? r.tract : null };
   }
 
   /* ═══ RENDER: THE ROWHOUSE ════════════════════════════════════════════ */
-  function houseSVG(t, flood) {
+  function houseSVG(t, flood, sfx = 'h', label) {
     // 5 windows (the door takes the 6th spot). Light them top floor first: hot air rises.
     const lit = t.hviPct == null ? 0 : Math.round(t.hviPct / 100 * 5);
     const W = 320, H = 340, x0 = 50, fw = 220, top = 40, ground = 280;
@@ -671,13 +768,15 @@
     const litShown = lit;
     const waterY = flood && flood.level === 2 ? ground - 26 : flood && flood.level === 1 ? ground - 6 : null;
     const trim = '#1E4A39';
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-labelledby="houseTitle houseDesc" xmlns="http://www.w3.org/2000/svg">
-      <title id="houseTitle">Rowhouse for tract ${t.name}</title>
-      <desc id="houseDesc">${litShown} of 5 windows glow for heat vulnerability. ${flood ? (flood.level === 2 ? 'Water rises over the marble steps: high flood risk.' : flood.level === 1 ? 'Water reaches the sidewalk: moderate flood risk.' : flood.level === 0 ? 'Dry steps: not in a mapped flood zone.' : 'Flood zone unknown.') : 'Flood zone shown only when you search an exact address.'}</desc>
-      <defs><pattern id="b2" width="28" height="14" patternUnits="userSpaceOnUse"><rect width="28" height="14" fill="#8E2F1F"/><path d="M0 0H28M0 7H28M14 0V7M0 7V14M28 7V14" stroke="#6E2417" stroke-width="1.2"/></pattern>
-        <pattern id="waves" width="20" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 q5 -4 10 0 t10 0" stroke="#FFFDF8" stroke-opacity=".6" fill="none" stroke-width="1.5"/></pattern></defs>
+    const sign = (label || (t.hood ? t.hood : 'Tract ' + t.name)).toUpperCase().replace(/[&<>"]/g, '');
+    const fs = sign.length > 22 ? Math.max(9, Math.floor(14 * 22 / sign.length)) : 14;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-labelledby="${sfx}Title ${sfx}Desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="${sfx}Title">Rowhouse for ${sign.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}</title>
+      <desc id="${sfx}Desc">${litShown} of 5 windows glow for heat vulnerability. ${flood ? (flood.level === 2 ? 'Water rises over the marble steps: high flood risk.' : flood.level === 1 ? 'Water reaches the sidewalk: moderate flood risk.' : flood.level === 0 ? 'Dry steps: not in a mapped flood zone.' : 'Flood zone unknown.') : 'Flood zone shown only when you search an exact address.'}</desc>
+      <defs><pattern id="${sfx}b2" width="28" height="14" patternUnits="userSpaceOnUse"><rect width="28" height="14" fill="#8E2F1F"/><path d="M0 0H28M0 7H28M14 0V7M0 7V14M28 7V14" stroke="#6E2417" stroke-width="1.2"/></pattern>
+        <pattern id="${sfx}waves" width="20" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 q5 -4 10 0 t10 0" stroke="#FFFDF8" stroke-opacity=".6" fill="none" stroke-width="1.5"/></pattern></defs>
       <rect x="0" y="0" width="${W}" height="${ground}" fill="#E9E3D8"/>
-      <rect x="${x0}" y="${top}" width="${fw}" height="${ground - top}" fill="url(#b2)"/>
+      <rect x="${x0}" y="${top}" width="${fw}" height="${ground - top}" fill="url(#${sfx}b2)"/>
       <rect x="${x0 - 8}" y="${top - 18}" width="${fw + 16}" height="22" fill="${trim}"/>
       <rect x="${x0 - 8}" y="${top - 26}" width="${fw + 16}" height="8" fill="#163A2C"/>
       ${wins.join('')}
@@ -685,8 +784,8 @@
       <circle cx="${x0 + 76}" cy="${top + 206}" r="3" fill="#C9A227"/>
       <rect x="${x0 + 26}" y="${ground - 18}" width="68" height="6" fill="#F5F0E6"/><rect x="${x0 + 20}" y="${ground - 12}" width="80" height="6" fill="#ECE5D9"/><rect x="${x0 + 14}" y="${ground - 6}" width="92" height="6" fill="#E3D9CB"/>
       <rect x="0" y="${ground}" width="${W}" height="20" fill="#B9AFA3"/><rect x="0" y="${ground + 20}" width="${W}" height="${H - ground - 20}" fill="#3A332E"/>
-      ${waterY ? `<rect x="0" y="${waterY}" width="${W}" height="${H - waterY}" fill="#1B5A8A" fill-opacity=".78"/><rect x="0" y="${waterY}" width="${W}" height="${H - waterY}" fill="url(#waves)"/>` : ''}
-      <text x="${x0 + fw / 2}" y="${top - 2}" text-anchor="middle" font-family="Fraunces, serif" font-size="14" font-weight="600" fill="#F5F0E6">TRACT ${t.name}</text>
+      ${waterY ? `<rect x="0" y="${waterY}" width="${W}" height="${H - waterY}" fill="#1B5A8A" fill-opacity=".78"/><rect x="0" y="${waterY}" width="${W}" height="${H - waterY}" fill="url(#${sfx}waves)"/>` : ''}
+      <text x="${x0 + fw / 2}" y="${top - 2}" text-anchor="middle" font-family="Fraunces, serif" font-size="${fs}" font-weight="600" fill="#F5F0E6">${sign}</text>
     </svg>`;
   }
   function pictoRow(n10, kind, color, label) {
@@ -706,10 +805,10 @@
   function renderBlock() {
     const t = S.sel; if (!t) return;
     $('#blockEmpty').hidden = true; $('#blockFull').hidden = false;
-    $('#houseSvg').innerHTML = houseSVG(t, S.flood); // built from numbers and fixed strings only
+    $('#houseSvg').innerHTML = houseSVG(t, S.flood, 'blk', S.pointHood || t.hood); // numbers + sanitized neighborhood name only
     $('#houseCaption').textContent = 'Lit windows show heat vulnerability. Water at the steps shows the FEMA flood zone at the exact spot you searched.';
     const tier = p => p == null ? '' : p >= 80 ? 'among the most heat-vulnerable fifth of Philly tracts' : p >= 60 ? 'more heat-vulnerable than most of the city' : p >= 40 ? 'near the middle of the city' : 'less heat-vulnerable than most of the city';
-    $('#blockTitle').textContent = `Census tract ${t.name}` + (S.district ? ` · Council District ${S.district}` : '');
+    $('#blockTitle').textContent = `${S.pointHood || hoodLabel(t)} · tract ${t.name}` + (S.district ? ` · Council District ${S.district}` : '');
     $('#blockSummary').textContent = t.hviPct == null ? 'The City has no heat vulnerability score for this tract.' :
       `This tract ranks in the ${ordinal(t.hviPct)} percentile for heat vulnerability, ${tier(t.hviPct)}.` +
       (t.heiPct != null && t.hsiPct != null ? ` On exposure alone (how hot it gets) it's in the ${ordinal(t.heiPct)} percentile. On sensitivity (who lives here and how much heat hurts them) it's in the ${ordinal(t.hsiPct)}.` : '');
@@ -718,28 +817,33 @@
     fact('heat', 'Heat vulnerability', t.hviPct == null ? 'n/a' : ordinal(t.hviPct), 'percentile among Philly tracts (City of Philadelphia)');
     fact('flood', 'Flood zone', S.flood ? (S.flood.level === 2 ? 'High' : S.flood.level === 1 ? 'Moderate' : S.flood.level === 0 ? 'Minimal' : 'Unknown') : S.point ? 'Checking…' : 'Search an address',
       S.flood ? S.flood.label : 'FEMA zones are checked at an exact point, not a whole tract');
-    fact('dis', 'Disabled neighbors', pct(t.dis), 'of residents (Census ACS 2015–2019)');
-    fact('car', 'Homes without a car', pct(t.nocar), `of households · median income ${money(t.inc)}`);
+    const N = blockNumbers(t);
+    const was = (x, f) => x.old != null && Math.round(x.old) !== Math.round(x.v) ? ` · was ${f(x.old)} in 2015–2019` : '';
+    const loadingNote = S.recent && S.recent.loading ? ' · checking newer figures…' : '';
+    fact('dis', 'Disabled neighbors', pct(N.dis.v), `of residents (Census ${N.dis.yr}${N.recentTract ? ', your 2020 tract' : ''})${was(N.dis, pct)}${loadingNote}`);
+    fact('car', 'Homes without a car', pct(N.nocar.v), `of households (Census ${N.nocar.yr})${was(N.nocar, pct)} · median income ${money(N.inc.v)}`);
     const pic = $('#pictos'); pic.replaceChildren();
     const about = n => n === 0 ? 'fewer than 1' : 'about ' + n;
-    if (t.nocar != null) { const n = Math.round(t.nocar / 10); pic.append(pictoRow(n, 'door', '#1E4A39', `If this block were 10 homes, ${about(n)} would have no car to escape the heat or a flood.`)); }
-    if (t.dis != null) { const n = Math.round(t.dis / 10); pic.append(pictoRow(n, 'person', '#1F1A17', `If you met 10 neighbors here, ${about(n)} would be Disabled.`)); }
+    if (N.nocar.v != null) { const n = Math.round(N.nocar.v / 10); pic.append(pictoRow(n, 'door', '#1E4A39', `If this block were 10 homes, ${about(n)} would have no car to escape the heat or a flood.`)); }
+    if (N.dis.v != null) { const n = Math.round(N.dis.v / 10); pic.append(pictoRow(n, 'person', '#1F1A17', `If you met 10 neighbors here, ${about(n)} would be Disabled.`)); }
   }
   $('#shareBtn').addEventListener('click', () => { navigator.clipboard.writeText(location.href).then(() => toast('Link copied'), () => toast('Copy the address bar to share')); });
 
   /* ═══ RENDER: TABLE ═══════════════════════════════════════════════════ */
   function renderTable() {
-    const f = $('#tableFilter').value.trim();
-    const rows = S.tracts.filter(t => !f || t.name.startsWith(f)).sort((a, b) => {
-      const k = S.sort.k; const av = k === 'name' ? parseFloat(a.name) : a[k], bv = k === 'name' ? parseFloat(b.name) : b[k];
+    const f = $('#tableFilter').value.trim().toLowerCase();
+    const rows = S.tracts.filter(t => !f || t.name.startsWith(f) || hoodLabel(t).toLowerCase().includes(f)).sort((a, b) => {
+      const k = S.sort.k;
+      if (k === 'hood') return hoodLabel(a).localeCompare(hoodLabel(b)) * S.sort.dir;
+      const av = k === 'name' ? parseFloat(a.name) : a[k], bv = k === 'name' ? parseFloat(b.name) : b[k];
       if (av == null) return 1; if (bv == null) return -1; return (av - bv) * S.sort.dir;
     });
     const tb = $('#tractTable tbody'); tb.replaceChildren();
     rows.forEach(t => {
       const tr = el('tr');
-      tr.append(el('th', { scope: 'row', text: t.name }), el('td', { class: 'num', text: t.hviPct == null ? 'n/a' : ordinal(t.hviPct) }),
+      tr.append(el('th', { scope: 'row', text: hoodLabel(t) }), el('td', { text: t.name }), el('td', { class: 'num', text: t.hviPct == null ? 'n/a' : ordinal(t.hviPct) }),
         el('td', { class: 'num', text: pct(t.dis) }), el('td', { class: 'num', text: pct(t.nocar) }), el('td', { class: 'num', text: money(t.inc) }));
-      const b = el('button', { class: 'btn small ghost', type: 'button', text: 'See story' }); b.setAttribute('aria-label', 'See story for tract ' + t.name);
+      const b = el('button', { class: 'btn small ghost', type: 'button', text: 'See story' }); b.setAttribute('aria-label', `See story for ${hoodLabel(t)}, tract ${t.name}`);
       b.addEventListener('click', () => selectTract(t, 'table'));
       const td = el('td'); td.append(b); tr.append(td); tb.append(tr);
     });
@@ -749,7 +853,7 @@
     });
   }
   document.querySelectorAll('#tractTable th button').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.sort; S.sort = { k, dir: S.sort.k === k ? -S.sort.dir : (k === 'name' ? 1 : -1) }; renderTable();
+    const k = b.dataset.sort; S.sort = { k, dir: S.sort.k === k ? -S.sort.dir : (k === 'name' || k === 'hood' ? 1 : -1) }; renderTable();
   }));
   $('#tableFilter').addEventListener('input', renderTable);
 
@@ -773,7 +877,9 @@
     head.append(`Of the ${topHeat} most heat-vulnerable tracts, `, el('strong', { text: `${share}%` }),
       ` are also in the top quarter for ${names[other]}. If the two were unrelated, you'd expect about 25%.`);
     const max = Math.max(...grid.flat());
-    const shade = n => { const a = n / max; return `rgba(142,47,31,${(0.08 + a * 0.85).toFixed(2)})`; };
+    // 6-step brick ramp; every step was contrast-checked against its text color (all at least 4.5:1)
+    const CELL = ['#F6E7D3', '#EDBE93', '#E3A57A', '#C9693F', '#A13B22', '#7A2414'];
+    const step = n => Math.min(5, Math.floor((n / max) * 6));
     const tbl = el('table', { class: 'matrix' });
     tbl.append(el('caption', { class: 'sr-only', text: `Number of census tracts by heat vulnerability quarter (rows) and ${names[other]} quarter (columns).` }));
     const thead = el('thead'), hr = el('tr'); hr.append(el('td'));
@@ -782,13 +888,60 @@
     const tb = el('tbody');
     ['Highest heat vulnerability', '3rd', '2nd', 'Lowest heat vulnerability'].forEach((h, ri) => {
       const r = 3 - ri, tr = el('tr'); tr.append(el('th', { scope: 'row', class: 'axis', text: h }));
-      grid[r].forEach((n, c) => { const td = el('td', { text: String(n) }); td.style.background = shade(n); td.style.color = n / max > 0.55 ? '#FFFDF8' : '#1F1A17'; if (r === 3 && c === 3) td.classList.add('hot'); tr.append(td); });
+      grid[r].forEach((n, c) => { const td = el('td', { text: String(n) }); td.style.background = CELL[step(n)]; td.style.color = step(n) >= 4 ? '#FFFDF8' : '#1F1A17'; if (r === 3 && c === 3) td.classList.add('hot'); tr.append(td); });
       tb.append(tr);
     });
     tbl.append(thead, tb); $('#matrixWrap').replaceChildren(tbl);
     $('#overlapNote').textContent = `${usable.length} tracts with both measures. The outlined cell is where both burdens pile up: ${ratio}× what chance alone would predict. Correlation isn't cause, but the history behind it (redlining, disinvestment, fewer trees) is well documented.`;
   }
   $('#overlapPick').addEventListener('change', renderOverlap);
+
+  /* ═══ GUIDED TOUR: stops picked live from the data ═════════════════════ */
+  function median(arr, k) { const v = arr.map(t => t[k]).filter(x => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; }
+  function buildTour() {
+    // Skip park/airport/institutional tracts (98xx) and tracts missing data
+    const ok = S.tracts.filter(t => t.hvi != null && t.dis != null && t.nocar != null && !/^98/.test(t.name));
+    if (ok.length < 20) return;
+    const byHvi = [...ok].sort((a, b) => b.hvi - a.hvi), hot = byHvi[0], cool = byHvi[byHvi.length - 1];
+    const topQ = byHvi.slice(0, Math.ceil(ok.length / 4));
+    const mostDis = [...topQ].sort((a, b) => b.dis - a.dis)[0], mostCarFree = [...topQ].sort((a, b) => b.nocar - a.nocar)[0];
+    const mid = { name: 'median', hood: null, hviPct: 50, dis: median(ok, 'dis'), nocar: median(ok, 'nocar'), inc: median(ok, 'inc'), typical: true };
+    const nm = t => t.typical ? "Philly's middle tract" : hoodLabel(t);
+    S.tour = [
+      { title: `${nm(hot)} and ${nm(cool)} are both Philadelphia. Their heat risk is worlds apart.`,
+        body: `${nm(hot)} ranks in the ${ordinal(hot.hviPct)} percentile for heat vulnerability; ${nm(cool)} ranks in the ${ordinal(cool.hviPct)}. Look at who lives in each.`, pair: [hot, cool] },
+      { title: `In ${nm(mostDis)}, about ${Math.round(mostDis.dis / 10)} in 10 neighbors are Disabled, on one of the city's most heat-vulnerable blocks.`,
+        body: `That's the highest Disabled share among the most heat-vulnerable quarter of tracts, compared here with Philly's middle tract. Heat hits harder when medications, mobility or powered equipment are part of daily life.`, pair: [mostDis, mid] },
+      { title: `In ${nm(mostCarFree)}, ${pct(mostCarFree.nocar)} of homes have no car.`,
+        body: `When the heat or the water comes, getting to a cooling space or out of a flood zone runs through SEPTA, sidewalks and neighbors. That's why transit is climate infrastructure.`, pair: [mostCarFree, mid] }
+    ];
+    if (S.tourAt >= S.tour.length) S.tourAt = 0;
+    renderTour();
+  }
+  function tourCard(t, sfx) {
+    const fig = el('figure', { class: 'tour-card' });
+    const house = el('div', { class: 'house' }); house.innerHTML = houseSVG(t, null, sfx, t.typical ? 'Middle tract' : t.hood); // numbers + vetted names
+    const dl = el('dl');
+    [['Heat vulnerability', t.hviPct == null ? 'n/a' : ordinal(t.hviPct) + ' pct.'], ['Disabled residents', pct(t.dis)], ['Homes without a car', pct(t.nocar)], ['Median household income', money(t.inc)]]
+      .forEach(([k, v]) => dl.append(el('dt', { text: k }), el('dd', { text: v })));
+    fig.append(house, el('h4', { text: t.typical ? "Philly's middle tract" : hoodLabel(t) }));
+    if (!t.typical) fig.append(el('p', { class: 'hint', text: `Census tract ${t.name}` }));
+    else fig.append(el('p', { class: 'hint', text: 'The median of each measure across all tracts' }));
+    fig.append(dl);
+    if (!t.typical) { const b = el('button', { class: 'btn small ghost', type: 'button', text: 'See this block\u2019s story' }); b.addEventListener('click', () => selectTract(t, 'table')); fig.append(b); }
+    return fig;
+  }
+  function renderTour() {
+    if (!S.tour.length) return;
+    const stop = S.tour[S.tourAt], stage = $('#tourStage');
+    const pair = el('div', { class: 'tour-pair' }); pair.append(tourCard(stop.pair[0], 'tourA'), tourCard(stop.pair[1], 'tourB'));
+    stage.replaceChildren(el('h3', { text: stop.title }), el('p', { text: stop.body }), pair,
+      el('p', { class: 'hint', text: 'Heat: City of Philadelphia Heat Vulnerability Index. People and homes: Census ACS 2015–2019.' }));
+    $('#tourCount').textContent = `Stop ${S.tourAt + 1} of ${S.tour.length}`;
+    $('#tourPrev').disabled = S.tourAt === 0; $('#tourNext').disabled = S.tourAt === S.tour.length - 1;
+  }
+  $('#tourPrev').addEventListener('click', () => { if (S.tourAt > 0) { S.tourAt--; renderTour(); } });
+  $('#tourNext').addEventListener('click', () => { if (S.tourAt < S.tour.length - 1) { S.tourAt++; renderTour(); } });
 
   /* ═══ LETTER BUILDER (no AI, no network) ══════════════════════════════ */
   const ASKS = {
@@ -811,13 +964,14 @@
     const name = $('#writerName').value.trim(), place = $('#writerPlace').value.trim(), story = $('#writerStory').value.trim();
     const asks = [...document.querySelectorAll('#asks input:checked')].map(i => ASKS[i.value]);
     const rep = d && COUNCIL[d] ? `Councilmember ${COUNCIL[d]}` : 'Councilmember';
-    const where = place || (t ? `census tract ${t.name}` : 'my neighborhood');
+    const where = place || (t ? placeName(t) : 'my neighborhood');
     const lines = [`Dear ${rep},`, '', `I live in ${where}${d ? `, in Council District ${d}` : ''}, and I'm writing about how climate change is landing on my block.`, ''];
     if (t) {
       const facts = [];
+      const N = blockNumbers(t);
       if (t.hviPct != null) facts.push(`my census tract (${t.name}) ranks in the ${ordinal(t.hviPct)} percentile for heat vulnerability on the City's own Heat Vulnerability Index`);
-      if (t.dis != null) facts.push(`about ${pct(t.dis)} of my neighbors are Disabled`);
-      if (t.nocar != null) facts.push(`${pct(t.nocar)} of households here have no car`);
+      if (N.dis.v != null) facts.push(`about ${pct(N.dis.v)} of my neighbors are Disabled (Census ${N.dis.yr})`);
+      if (N.nocar.v != null) facts.push(`${pct(N.nocar.v)} of households here have no car (Census ${N.nocar.yr})`);
       if (S.flood && S.flood.level === 2) facts.push(`my address sits in a FEMA 1% annual-chance flood zone`);
       else if (S.flood && S.flood.level === 1) facts.push(`my address is in FEMA's 0.2% annual-chance flood area`);
       if (facts.length) lines.push('According to public City, Census and FEMA data, ' + facts.join('; ') + '.', '');
@@ -826,7 +980,7 @@
     if (asks.length) { lines.push('I am asking you to:'); asks.forEach((a, i) => lines.push(`${i + 1}. ${a}`)); lines.push(''); }
     lines.push('Climate resilience that leaves out Disabled people, renters and car-free households will repeat the same patterns of disinvestment that put us at risk in the first place. Philadelphia can choose differently, and I hope you will lead on it.', '');
     lines.push('Thank you,', name || '[Your name]', place ? `${place}, Philadelphia` : 'Philadelphia');
-    lines.push('', '—', 'Data: City of Philadelphia Heat Vulnerability Index; U.S. Census ACS 2015–2019; FEMA National Flood Hazard Layer. Built with Philly Climate Story.');
+    lines.push('', '—', 'Data: City of Philadelphia Heat Vulnerability Index; U.S. Census American Community Survey; FEMA National Flood Hazard Layer. Built with Philly Climate Story: https://meyeringn.github.io/philly-climate-story/');
     $('#letterText').value = lines.join('\n');
     const subj = encodeURIComponent(`Climate safety in ${d ? 'District ' + d : 'my neighborhood'}${t ? ' (tract ' + t.name + ')' : ''}`);
     $('#mailLetter').href = `mailto:?subject=${subj}&body=${encodeURIComponent($('#letterText').value)}`;
@@ -847,11 +1001,13 @@
     initMap();
     const hvi = loadHVI().catch(e => { S.hviFailed = true; setStatus('hvi', 'err', 'City heat index failed to load. Reload the page to try again.'); console.warn('HVI', e); });
     const cd = loadCouncil().catch(e => { setStatus('cd', 'err', 'Council districts failed to load. Choose your district by hand.'); console.warn('Council', e); });
+    const hd = loadHoods().catch(e => { setStatus('hood', 'err', 'Neighborhood names failed to load, so tracts show by number.'); console.warn('Hoods', e); });
     await hvi;
     if (!S.tracts.length) return;
+    await hd; assignHoods();
     paint(); renderTable();
     await loadACS().catch(e => { setStatus('acs', 'err', 'Census data failed to load, so heat data is shown alone.'); console.warn('ACS', e); });
-    paint(); renderTable(); renderOverlap();
+    paint(); renderTable(); renderOverlap(); buildTour();
     await cd;
     // Restore a shared link: #tract=...&at=lat,lng
     const h = new URLSearchParams(location.hash.slice(1));
