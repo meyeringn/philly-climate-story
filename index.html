@@ -254,7 +254,7 @@
     </svg>
   </header>
 
-  <div class="status-bar" aria-label="Data loading status">
+  <aside class="status-bar" aria-label="Data loading status">
     <div class="wrap">
       <ul id="statusList">
         <li id="st-hvi" data-state="loading">City Heat Vulnerability Index</li>
@@ -263,7 +263,7 @@
         <li id="st-hood" data-state="loading">Neighborhood names</li>
       </ul>
     </div>
-  </div>
+  </aside>
 
   <main id="main">
 
@@ -442,6 +442,7 @@
         <p>Full method notes, and what this tool <em>can't</em> tell you, are in <a href="https://github.com/meyeringn/philly-climate-story/blob/main/DATA.md" target="_blank" rel="noopener">DATA.md</a>. Spotted something off? <a href="https://github.com/meyeringn/philly-climate-story/issues" target="_blank" rel="noopener">Open an issue</a>.</p>
       </div>
     </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
   <footer>
@@ -467,7 +468,6 @@
     </div>
   </footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
   'use strict';
