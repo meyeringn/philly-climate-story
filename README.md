@@ -8,13 +8,18 @@ Philly Climate Story is a free, open-source civic tool for Philadelphia. Put in 
 
 ## What it does
 - 🏠 **Your block's story:** address search, "use my location," or click the map
+- 🏘️ **Real neighborhood names:** Hunting Park, not "tract 200," everywhere on the page
+- 🧭 **Two blocks, one city:** a guided tour of the city's extremes, picked live from the data
 - 🗺️ **Citywide map:** heat vulnerability, Disabled residents, homes without a car and lower income by census tract, plus a FEMA flood-zone overlay
 - 📊 **The overlap:** a quartile grid, worked out live, showing how often the most heat-vulnerable tracts are also the ones with the most Disabled residents, car-free homes or lower incomes
 - ✉️ **Tell City Council:** a cited letter built in your browser from your block's data, with no AI and no account
 - ♿ **Accessible by design:** keyboard-operable, table alternative to the map, Atkinson Hyperlegible type, WCAG 2.2 AA contrast, reduced-motion support
 
 ## Data
-City of Philadelphia Heat Vulnerability Index · FEMA National Flood Hazard Layer · U.S. Census ACS 2015–2019 · City Council Districts (2024) · OpenStreetMap Nominatim. Everything is fetched live. See **[DATA.md](DATA.md)** for methods and limits.
+City of Philadelphia Heat Vulnerability Index · FEMA National Flood Hazard Layer · U.S. Census ACS (2015–2019 citywide, 2020–2024 for a searched block) · City Council Districts (2024) · Philadelphia Neighborhoods (Abaca Labs, CC BY 4.0) · OpenStreetMap Nominatim. Everything is fetched live. See **[DATA.md](DATA.md)** for methods and limits.
+
+## Quality checks
+Every pull request runs `tests/smoke.py` on GitHub Actions. It serves the site, swaps every outside data source for small fake fixtures, clicks through search, map, table, tour and letter, runs an axe-core accessibility scan, checks a phone-width screen and a data outage, and fails on any JavaScript error. It also checks that no API keys slipped into the code. Run it yourself with `pip install playwright && python -m playwright install chromium && python tests/smoke.py`.
 
 ## Built with
 Plain HTML, CSS and JavaScript in one file, with [Leaflet](https://leafletjs.com/) 1.9.4 vendored in `vendor/`. There's no build step: edit `index.html` and push.

@@ -1,0 +1,6 @@
+data/neighborhoods.geojson
+Philadelphia Neighborhoods, from OpenDataPhilly (https://opendataphilly.org/datasets/philadelphia-neighborhoods/),
+source repository https://github.com/opendataphilly/odp-data-storage (philadelphia-neighborhoods).
+Released under the Creative Commons Attribution 4.0 license (https://creativecommons.org/licenses/by/4.0/).
+Attribution: Abaca Labs (formerly Azavea).
+Changes: kept only the MAPNAME field (as "name") and rounded coordinates to 5 decimal places (about 1 meter) to shrink the file.

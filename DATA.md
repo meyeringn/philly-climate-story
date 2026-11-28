@@ -10,10 +10,12 @@ Everything on the page is fetched live in the visitor's browser when the page lo
 | Homes without a car | Census ACS 5-year 2015–2019, `DP04_0058PE` (percent of occupied housing units with no vehicle available) | Percent by tract. Stands in for transit dependence. |
 | Median household income | Census ACS 5-year 2015–2019, `S1901_C01_012E` | Dollars by tract. The "lower income" map layer sorts it low-to-high. |
 | Council district | City of Philadelphia, [Council Districts 2024](https://opendataphilly.org/datasets/city-council-districts/), field `district` | Point-in-polygon lookup. Councilmember names are a small hand-kept table in `index.html` (`COUNCIL`), current as of November 2026. |
+| Neighborhood names | [Philadelphia Neighborhoods](https://opendataphilly.org/datasets/philadelphia-neighborhoods/), Abaca Labs (formerly Azavea), CC BY 4.0, stored in `data/neighborhoods.geojson` (see `data/LICENSE-neighborhoods.txt`) | Each tract is labeled with the neighborhood covering most of it, found by sampling a 7×7 grid of points inside the tract. A second name is added when it covers at least 30%. A searched address gets the exact neighborhood it falls in. Philadelphia has no official neighborhood map, so these are best-fit labels. |
+| Newer figures for a searched block | Census [TIGERweb](https://tigerweb.geo.census.gov/) 2020 tracts (`Tracts_Blocks/MapServer/10`), then ACS 5-year **2020–2024** (same three variables) | Used only for the exact point someone searches or clicks, and shown with its years next to the older 2015–2019 figure. |
 | Address search | OpenStreetMap [Nominatim](https://nominatim.openstreetmap.org/), bounded to Philadelphia | Runs only when someone presses "Find my block," per Nominatim's usage policy (no autocomplete). |
 
-## Why ACS 2015–2019 and not a newer release?
-The City's heat index uses **2010 census tract boundaries** (`geoid10`). ACS releases from 2020 onward use 2020 tract boundaries, which don't line up one-to-one with the 2010 ones. Using 2015–2019 keeps every number on the page describing the same piece of ground. **Upgrade path:** when the City republishes the heat index on 2020 tracts, change the year in `SRC.acsSubject` and `SRC.acsProfile` and the join keeps working.
+## Why the map uses ACS 2015–2019 when newer numbers exist
+The City's heat index uses **2010 census tract boundaries** (`geoid10`). ACS releases from 2020 onward use 2020 tract boundaries, which don't line up one-to-one with the 2010 ones. Using 2015–2019 for the map, table, overlap grid and tour keeps every number there describing the same piece of ground. For a searched address, the page also looks up that spot's 2020 tract and shows 2020–2024 figures with their years, so residents get the freshest numbers for their own block. **Upgrade path:** when the City republishes the heat index on 2020 tracts, change the year in `SRC.acsSubject` and `SRC.acsProfile` and the join keeps working.
 
 ## "The overlap" grid
 For the tracts that have both measures, each tract is sorted into quarters (quartiles) on heat vulnerability and on the comparison measure, and the tracts in each cell are counted. The headline compares the share of top-heat tracts that are also top-quarter on the other measure against the 25% you'd expect if the two were unrelated. This is a description of where burdens pile up, not proof of what causes them.
@@ -26,3 +28,6 @@ For the tracts that have both measures, each tract is sorted into quarters (quar
 
 ## Why EPA EJScreen is gone
 The earlier version of this README cited EPA EJScreen. EPA took EJScreen offline in February 2025, and only community-run copies are left (Public Environmental Data Partners). This version uses City and Census sources that are still officially published.
+
+## "Two blocks, one city" tour
+The tour's stops are picked from the data every time the page loads, leaving out park and institutional tracts (numbers starting with 98) and tracts missing data: (1) the most and least heat-vulnerable tracts; (2) the tract with the highest Disabled share among the most heat-vulnerable quarter; (3) the tract with the highest share of car-free homes among that same quarter. "Philly's middle tract" isn't a real place. It's the median of each measure across all tracts, used as a yardstick.
