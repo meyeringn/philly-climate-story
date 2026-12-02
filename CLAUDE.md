@@ -14,6 +14,7 @@ A single-page, static civic tool (GitHub Pages, no build step). Residents find t
 6. **Safe DOM.** Text from any network response (geocoder, APIs) goes in with `textContent`. Use `innerHTML` only for SVG built from numbers and constants.
 7. **Unique ids.** Anything drawn more than once (rowhouse SVGs) takes an id suffix. The smoke test fails on duplicate ids.
 8. **No new third-party CDNs.** Leaflet is vendored in `vendor/`. Google Fonts and GoatCounter are the only other outside scripts or styles. Don't add trackers.
+9. **Content-Security-Policy.** The CSP meta tag at the top of `index.html` lists every outside host (fonts, GoatCounter, CARTO tiles, City ArcGIS, FEMA, Census TIGERweb, Nominatim). A new data source in `SRC` needs its host added there too, or the browser silently blocks it and the smoke test fails.
 
 ## How to work
 - Make small steps, one feature at a time, on a branch. Open a PR for review. Don't push to `main`.

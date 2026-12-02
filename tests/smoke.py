@@ -103,7 +103,7 @@ def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/*", route)
         pg.goto(BASE)
-        pg.wait_for_function("document.querySelector('#st-acs').dataset.state!=='loading'", timeout=15000)
+        pg.wait_for_function("() => document.querySelector('#st-acs').dataset.state!=='loading'", timeout=15000)
         for k in ("hvi", "acs", "cd", "hood"):
             check(pg.get_attribute(f"#st-{k}", "data-state") == "ok", f"data source '{k}' loads")
         check("%" in pg.inner_text("#overlapHead"), "overlap headline is computed")
@@ -115,8 +115,8 @@ def main():
 
         # Address search → your block
         pg.fill("#addr", "7th and South"); pg.click("#finder button[type=submit]")
-        pg.wait_for_function("!document.querySelector('#blockFull').hidden", timeout=5000)
-        pg.wait_for_function("document.querySelector('.fact.dis .s').textContent.includes('2020')", timeout=5000)
+        pg.wait_for_function("() => !document.querySelector('#blockFull').hidden", timeout=5000)
+        pg.wait_for_function("() => document.querySelector('.fact.dis .s').textContent.includes('2020')", timeout=5000)
         title = pg.inner_text("#blockTitle")
         check("tract" in title and "District 3" in title, f"block title names place, tract and district ({title})")
         check("·" in title and not title.startswith("Tract"), "block title leads with a neighborhood name")
@@ -156,7 +156,7 @@ def main():
         # Mobile width + shared link restore
         pg.set_viewport_size({"width": 390, "height": 844})
         pg.goto("about:blank"); pg.goto(BASE + "#tract=42101000500")
-        pg.wait_for_function("!document.querySelector('#blockFull').hidden", timeout=15000)
+        pg.wait_for_function("() => !document.querySelector('#blockFull').hidden", timeout=15000)
         check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), "no sideways scroll on a phone")
         check("tract 5" in pg.inner_text("#blockTitle"), "shared link restores the block")
         if shots:
@@ -179,7 +179,7 @@ def main():
         b = p.chromium.launch(**launch); pg = b.new_page(); errs3 = []
         pg.on("pageerror", lambda e: errs3.append(str(e)))
         pg.route("**/*", lambda r: r.fulfill(status=404, body="") if "/data/acs-" in r.request.url else route(r))
-        pg.goto(BASE); pg.wait_for_function("document.querySelector('#st-acs').dataset.state!=='loading'", timeout=15000)
+        pg.goto(BASE); pg.wait_for_function("() => document.querySelector('#st-acs').dataset.state!=='loading'", timeout=15000)
         check(pg.get_attribute("#st-acs", "data-state") == "err" and pg.get_attribute("#st-hvi", "data-state") == "ok",
               "missing Census snapshot fails soft; heat data still loads")
         check("didn't load" in pg.inner_text("#tourStage"), "tour explains missing Census data")
