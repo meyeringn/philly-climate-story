@@ -1,5 +1,7 @@
 # Philly Climate Story
 
+[![A row of brick Philadelphia rowhouses with glowing amber windows under the headline: Every block has a climate story.](assets/og.png)](https://meyeringn.github.io/philly-climate-story/)
+
 **Every block has a climate story. Find yours, then tell City Council.**
 
 Philly Climate Story is a free, open-source civic tool for Philadelphia. Put in an address, and your block turns into a rowhouse. Lit windows show the City's heat vulnerability ranking, water at the marble steps shows the FEMA flood zone, and rows of doors and neighbors show how many households have no car and how many residents are Disabled. A citywide map, a sortable table and a live "overlap" grid show where these burdens pile up. A letter builder then turns your block's numbers into a cited note to your district Councilmember.
